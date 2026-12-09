@@ -6,3 +6,6 @@ Les résultats obtenus permettent d’identifier certaines tendances liées aux 
 
 -----
 ![](image.jpeg)
+
+---
+Dans ce repository, vous trouverez un fichier détaillé de mon travail en pdf nommé Rapport_de_Stage_de_licence et tous les codes R utilisés dans le fichier Rapport_de_stage.Rmd
