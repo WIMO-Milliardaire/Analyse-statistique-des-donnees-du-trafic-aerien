@@ -5,3 +5,4 @@ L’objectif principal de cette étude est d’explorer, nettoyer et analyser le
 Les résultats obtenus permettent d’identifier certaines tendances liées aux retards aériens et montrent l’intérêt des outils statistiques dans l’exploitation de données réelles. Ce travail met également en évidence l’importance de la statistique descriptive dans un projet d’analyse de données.
 
 -----
+![](image.jpeg)
