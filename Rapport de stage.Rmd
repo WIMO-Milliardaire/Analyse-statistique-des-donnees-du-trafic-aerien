@@ -1,0 +1,465 @@
+---
+title: "Rapport de stage"
+author: "OPOKI INGOBA Winnie Midway"
+date: "2026-05-14"
+output: pdf_document
+---
+
+#PARTIE 1
+
+```{r}
+options(repos = c(CRAN = "https://cloud.r-project.org"))
+```
+
+
+```{r}
+install.packages("nycflights13")
+library(nycflights13)
+data <- flights
+```
+
+```{r}
+data
+```
+
+
+
+1- Examinons la structure de la donnée avec la fonction "str"
+```{r}
+str(data)
+```
+2- Affichons la dimension de la donnée avec la fonction "dim"
+```{r}
+dim(data)
+```
+3- Affichons la description statistique avec summary
+```{r}
+summary(data)
+```
+
+
+
+#PARTIE 2
+4- Recherche des valeurs manquantes à l'aide des commandes suivantes :
+
+```{r}
+sum(is.na(data))
+```
+Sur les 336776 lignes du tableau, les valeurs manquantes sont au nombre de 46595.
+
+```{r}
+colSums(is.na(data))
+```
+Interprétation des resultats de la commande colSums(is.na(data))
+
+- Sur la colonne Year, il n'y a aucune valeur manquante
+- Sur la colonne dep_delay, il y'a 8255 lignes qui contiennent des valeurs manquantes.
+ETC.
+
+5- Supression des lignes contenant des valeurs manquantes avec la fonction na.omit()
+
+On définit notre variable data_clean et on affecte na.omit(data)
+
+```{r}
+data_clean <- na.omit(data)
+
+```
+
+6- Vérification du nettoyage
+
+```{r}
+sum(is.na(data_clean))
+```
+7- Vérification sur chaque colonne 
+
+```{r}
+colSums(is.na(data_clean))
+```
+
+
+
+#PARTIE 3
+8- Analyse descriptive
+Dans cette partie, nous étudions les retards des vols au départ et à l’arrivée.
+
+8-1- Retard des vols au départ
+```{r}
+summary(data_clean$dep_delay)
+```
+
+8-2- Retard des vols à l'arrivée
+```{r}
+summary(data_clean$arr_delay)
+```
+
+Ces statistiques nous permettent d'avoir une première vision globale des retards des vols et aussi des arrivées des vols.
+
+8-3- Analyse des vols les plus retardées
+
+```{r}
+data_clean %>%
+  arrange(desc(arr_delay)) %>%
+  select(carrier, dest, arr_delay) %>%
+  head(10)
+```
+
+8-4- Calcul de la variance de la variable retard d'arrivée
+```{r}
+var(data_clean$arr_delay)
+```
+
+
+8-5- Calcul de l'écart type de la variable retard d'arrivée
+```{r}
+sd(data_clean$arr_delay)
+```
+
+
+
+9- Retard moyen par compagnies aériènnes
+```{r}
+library(dplyr)
+```
+
+```{r}
+library(magrittr)
+```
+
+
+```{r}
+retard_compagnie <- data_clean %>%
+group_by(carrier) %>%
+summarise(mean_delay = mean(arr_delay, na.rn=TRUE))
+retard_compagnie
+```
+
+10- Histogramme des retards à l'arrivée
+```{r}
+library(ggplot2)
+```
+
+```{r}
+ggplot(data_clean, aes(x = arr_delay)) +
+  geom_histogram(bins = 50)
+```
+
+
+
+```{r}
+ggplot(data_clean, aes(x = arr_delay, fill = ..count..)) +
+  geom_histogram(bins = 50) +
+  scale_fill_gradient(low = "lightblue", high = "darkblue")
+```
+
+
+
+#PARTIE 4
+11- Visualisation des retards moyens par compagnie
+```{r}
+ggplot(retard_compagnie, aes(x=carrier, y=mean_delay)) + geom_col()
+```
+
+```{r}
+ggplot(retard_compagnie, aes(x = carrier, y = mean_delay, fill = carrier)) +
+  geom_col() +
+  theme_minimal()
+```
+
+
+12- Retards par mois
+```{r}
+retard_mois <- data_clean %>%
+  group_by(month) %>%
+  summarise(mean_delay = mean(arr_delay,
+                              na.rm = TRUE))
+
+ggplot(retard_mois,
+       aes(x = month, y = mean_delay)) +
+  geom_line() +
+  geom_point()
+```
+
+```{r}
+retard_mois <- data_clean %>%
+  group_by(month) %>%
+  summarise(mean_delay = mean(arr_delay, na.rm = TRUE)) %>%
+  mutate(
+    month = factor(
+      month,
+      levels = 1:12,
+      labels = c("Janvier", "Février", "Mars", "Avril",
+                 "Mai", "Juin", "Juillet", "Août",
+                 "Septembre", "Octobre", "Novembre", "Décembre")
+    )
+  )
+
+ggplot(retard_mois,
+       aes(x = month, y = mean_delay, group = 1)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_point(color = "steelblue", size = 3) +
+  labs(
+    title = "Retard moyen à l'arrivée par mois",
+    x = "Mois",
+    y = "Retard moyen (minutes)"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+
+Cette courbe nous permest d'illustrer les periodes ayant connu plus de retards.
+
+14- Retard par heure
+```{r}
+retard_heure <- data_clean %>%
+  group_by(hour) %>%
+  summarise(mean_delay = mean(arr_delay,
+                              na.rm = TRUE))
+
+ggplot(retard_heure,
+       aes(x = hour, y = mean_delay)) +
+  geom_line() +
+  geom_point()
+```
+
+```{r}
+retard_heure <- data_clean %>%
+  group_by(hour) %>%
+  summarise(mean_delay = mean(arr_delay, na.rm = TRUE)) %>%
+  mutate(hour = factor(hour, levels = 0:23))
+
+ggplot(retard_heure,
+       aes(x = hour, y = mean_delay, group = 1)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_point(color = "steelblue", size = 2) +
+  labs(
+    title = "Retard moyen à l'arrivée selon l'heure (format 24h)",
+    x = "Heure de la journée",
+    y = "Retard moyen (minutes)"
+  ) +
+  theme_minimal()
+```
+
+- Interprétation à faire
+
+Les retards semblent augmenter à certaines heures de la journée notament en fin d'après midi et en soirée.
+
+
+16- Histogramme des distances
+```{r}
+ggplot(data_clean,
+       aes(x = distance)) +
+  geom_histogram(bins = 40)
+```
+
+```{r}
+ggplot(data_clean,
+       aes(x = distance, fill = after_stat(x))) +
+  geom_histogram(bins = 40,
+                 color = "white") +
+  scale_fill_viridis_c(option = "plasma") +
+  theme_minimal() +
+  labs(
+    title = "Distribution des distances des vols",
+    x = "Distance",
+    y = "Fréquence"
+  )
+```
+
+
+17- Relation entre distance des vols et les retards des vols à l'arrivée
+```{r}
+ggplot(data_clean, aes(x=distance, y=arr_delay)) + geom_point(alpha=0.3)
+```
+
+```{r}
+ggplot(data_clean, aes(x = distance, y = arr_delay, color = arr_delay)) +
+  geom_point(alpha = 0.3) +
+  scale_color_gradient(low = "blue", high = "red")
+```
+
+- Interpretation du nuage de point 
+
+. Couleur bleu : retard centré autour de 0; donc faible distance parcourue
+. Couleu violette : retard centré autour de 400 et 500 ; distance moyenne 
+
+
+
+19- Top des destinations les plus fréquentées 
+
+```{r}
+top_dest <- data_clean %>%
+  group_by(dest) %>%
+  summarise(nb_vols = n()) %>%
+  arrange(desc(nb_vols)) %>%
+  head(10)
+top_dest
+```
+
+20- visualisation des top des destinations
+```{r}
+ggplot(top_dest,
+       aes(x = reorder(dest, nb_vols),
+           y = nb_vols)) +
+  geom_col() +
+  coord_flip()
+```
+
+```{r}
+ggplot(top_dest,
+       aes(x = reorder(dest, nb_vols),
+           y = nb_vols,
+           fill = dest)) +
+  geom_col() +
+  coord_flip() +
+  scale_fill_brewer(palette = "Set3") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+
+#PARTIE 5
+13- Correlation entre distance de vol et retard
+```{r}
+cor(data_clean$distance,
+    data_clean$arr_delay,
+    use = "complete.obs")
+```
+- Interprétation du resultat (expliqué dans le document)
+
+14- Correlation entre temps de vol et retard
+```{r}
+cor(data_clean$air_time,
+    data_clean$arr_delay,
+    use = "complete.obs")
+```
+- Interprétation du resultat (expliqué dans le document)
+
+15- Heatmap de correlation (carte de chaleur de correlation)
+
+Nous allons visualiser grâce au heatmap les realations entre plusieurs variables numériques. Autrement dit la heapmat est réalisée afin de mieux comprendre les relations entre les différentes variables numériques du dataset, et une matrice de correlation
+```{r}
+library(dplyr)
+```
+
+```{r}
+library(corrplot)
+```
+
+```{r}
+numeric_data <- data_clean %>%
+  select(dep_delay, arr_delay, air_time, distance)
+
+cor_matrix <- cor(numeric_data)
+
+corrplot(cor_matrix, method = "color")
+```
+- Interpretation (expliquée dans le document)
+
+
+16- Boxplot (boite à moustaches) des retards par compagnies
+
+le boxplot permet la distribution des retards selon les compagnies aeriennes.
+Grâce à cette boîte à moustaches, nous pourrions détecter certaines compagnies présentant une dispersion plus importantes des retards que d'aures ainsi que plusieurs valeurs extrêmes.
+
+```{r}
+ggplot(data_clean,
+       aes(x = carrier, y = arr_delay)) +
+  geom_boxplot()
+```
+
+
+
+```{r}
+library(RColorBrewer)
+
+ggplot(data_clean,
+       aes(x = carrier,
+           y = arr_delay,
+           fill = carrier,
+           color = carrier)) +
+  geom_boxplot() +
+  scale_fill_manual(values = colorRampPalette(brewer.pal(12, "Set3"))(16)) +
+  scale_color_manual(values = colorRampPalette(brewer.pal(12, "Set3"))(16)) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+
+
+
+
+#PARTIE 6
+La modélisation statistique permet d’expliquer l’influence de certaines variables sur les retards des vols.
+
+Dans cette étude, une régression linéaire simple est utilisée.
+
+- Construction du modèle de régression
+
+Le modèle cherche à expliquer le retard à l’arrivée (arr_delay) à partir :
+
+de la distance du vol ;
+du temps de vol.
+
+La fonction summary() permet d’obtenir :
+
+les coefficients du modèle ;
+leur significativité ;
+le coefficient R².
+
+```{r}
+model <- lm(arr_delay ~ distance + air_time,
+            data = data_clean)
+
+summary(model)
+```
+
+- Interprétation des resultats
+
+Un coefficient positif indique qu’une augmentation de la variable peut entraîner une augmentation du retard.
+Un coefficient négatif indique une diminution du retard.
+Une p-value faible indique que la variable est statistiquement significative.
+
+
+
+#PARTIE 7
+Conclusion générale
+
+Cette étude a permis d’explorer le dataset nycflights13 à travers différentes méthodes statistiques et graphiques.
+
+Les principales étapes réalisées sont :
+
+le nettoyage des données ;
+l’analyse descriptive ;
+la visualisation des retards ;
+l’étude des corrélations ;
+la construction d’un modèle de régression linéaire.
+
+Les résultats obtenus permettent de mieux comprendre les facteurs pouvant influencer les retards des vols.
+
+Ce travail montre également l’intérêt des outils statistiques et du langage R dans l’analyse de données réelles
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
